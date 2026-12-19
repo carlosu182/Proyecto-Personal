@@ -27,3 +27,79 @@
         height: 47px;
     }
 }
+/* SECCIÓN DE NUESTRA SEDE */
+
+.sede {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 50px;
+}
+
+.sede-info h2 {
+    margin-bottom: 25px;
+}
+
+.sede-info p {
+    color: #596b60;
+    line-height: 1.8;
+}
+
+.sede-direccion {
+    background: #eff6ef;
+    border-left: 4px solid #0d5939;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 25px 0;
+}
+
+.sede-direccion h3 {
+    margin-bottom: 8px;
+    color: #0d5939;
+}
+
+.sede-mapa {
+    height: 380px;
+    overflow: hidden;
+    border-radius: 15px;
+    border: 1px solid #dce8df;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.sede-mapa iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 768px) {
+    .sede {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .sede-mapa {
+        height: 300px;
+    }
+}
+.form-grid textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bacbbd;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+.form-grid textarea:focus {
+    outline: none;
+    border-color: #0d5939;
+    box-shadow: 0 0 0 3px rgba(13, 89, 57, 0.12);
+}
+
+#contact-status {
+    color: #0d5939;
+    font-size: 14px;
+}

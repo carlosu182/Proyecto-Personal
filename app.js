@@ -30,7 +30,120 @@ function showDialog(html){if(!dialog.open)lastFocus=document.activeElement;conte
 function closeDialog(){dialog.close()}
 dialog.querySelector('.close').addEventListener('click',closeDialog);dialog.addEventListener('click',e=>{if(e.target===dialog)closeDialog()});dialog.addEventListener('close',()=>{document.body.style.overflow='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()});
 function showLevel(i){const l=levels[i];showDialog('<p class="section-kicker">'+l.tag+'</p><h2 id="dialog-title">'+l.name+'</h2><div class="dialog-photo level-photo level-photo-'+i+'" role="img" aria-label="Imagen educativa ilustrativa"></div><p>'+l.desc+'</p><ul>'+l.points.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="notice">Contenido orientativo, sujeto a validación por el colegio.</p><button class="btn btn-green" id="level-admission">Consultar admisión</button>');byId('level-admission').addEventListener('click',()=>showAdmission(i))}
-function showAdmission(selected=-1,visit=false){showDialog('<p class="section-kicker">'+(visit?'VISITA AL COLEGIO':'ADMISIÓN ESCOLAR')+'</p><h2 id="dialog-title">'+(visit?'Solicitar orientación para una visita':'Solicitar información')+'</h2><p>Selecciona tus preferencias en este formulario de demostración.</p><p class="notice">Este prototipo no envía ni almacena datos personales. Usa datos ficticios para probarlo.</p><form id="admission-form" class="form-grid"><label>Nombre del padre, madre o apoderado<input name="name" required placeholder="Nombre de prueba"></label><div class="row"><label>Correo electrónico<input name="email" type="email" required placeholder="ejemplo@correo.com"></label><label>Teléfono (opcional)<input name="phone" type="tel" placeholder="000 000 000"></label></div><label>Nivel de interés<select name="level" id="level-input" required><option value="">Seleccionar nivel</option><option>Inicial</option><option>Primaria</option><option>Secundaria</option></select></label><label>Tipo de consulta<select name="reason"><option '+(!visit?'selected':'')+'>Información de admisión</option><option '+(visit?'selected':'')+'>Visita al colegio</option><option>Consulta de vacantes</option></select></label><label class="form-check"><input type="checkbox" required>Entiendo que esta consulta es una simulación.</label><button class="btn btn-green" type="submit">Revisar solicitud de prueba</button></form>');if(selected>=0)byId('level-input').selectedIndex=selected+1;byId('admission-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);const result=document.createElement('div');result.className='success';const title=document.createElement('h3');title.textContent='Simulación completada';const p=document.createElement('p');p.textContent='Seleccionaste '+f.get('level')+' · '+f.get('reason')+'. No se ha enviado ningún dato al colegio.';const b=document.createElement('button');b.className='btn btn-green';b.textContent='Finalizar';b.addEventListener('click',closeDialog);result.append(title,p,b);content.querySelector('form').replaceWith(result)})}
-function showCommunity(){showDialog('<p class="section-kicker">COMUNIDAD ESCOLAR</p><h2 id="dialog-title">Acceso para familias</h2><p>Este espacio está reservado para conectar el portal institucional, comunicados y servicios escolares cuando se disponga de los accesos oficiales.</p><p class="notice">No hay cuentas ni sistema de inicio de sesión conectados en esta versión.</p><button class="btn btn-green" id="portal-close">Entendido</button>');byId('portal-close').addEventListener('click',closeDialog)}
+const CORREO_INSTITUCIONAL = "5dcarlosriverahipolito@gmail.com";
+
+function showAdmission(selected = -1, visit = false) {
+
+    showDialog(`
+        <p class="section-kicker">CONTACTO</p>
+        <h2 id="dialog-title">Solicitar información</h2>
+
+        <p>
+            Completa el formulario para consultar sobre
+            matrículas, vacantes o visitas al colegio.
+        </p>
+
+        <form id="admission-form" class="form-grid">
+
+            <label>
+                Nombres y apellidos
+                <input type="text" name="nombre"
+                       placeholder="Nombre completo" required>
+            </label>
+
+            <label>
+                Correo electrónico
+                <input type="email" name="correo"
+                       placeholder="Tu correo electrónico" required>
+            </label>
+
+            <label>
+                Teléfono
+                <input type="tel" name="telefono"
+                       placeholder="Número de contacto">
+            </label>
+
+            <label>
+                Nivel educativo
+                <select name="nivel" id="level-input" required>
+                    <option value="">Seleccionar nivel</option>
+                    <option>Inicial</option>
+                    <option>Primaria</option>
+                    <option>Secundaria</option>
+                </select>
+            </label>
+
+            <label>
+                Motivo de consulta
+                <select name="motivo" id="motivo-input" required>
+                    <option>Información general</option>
+                    <option>Admisión y matrícula</option>
+                    <option>Consulta de vacantes</option>
+                    <option>Visita al colegio</option>
+                </select>
+            </label>
+
+            <label>
+                Mensaje
+                <textarea name="mensaje" rows="4"
+                    placeholder="Escribe tu consulta..."
+                    required></textarea>
+            </label>
+
+            <p id="contact-status" role="status"></p>
+
+            <button class="btn btn-green" type="submit">
+                Enviar consulta por correo
+            </button>
+
+        </form>
+    `);
+
+    if (selected >= 0) {
+        document.getElementById("level-input").selectedIndex =
+            selected + 1;
+    }
+
+    if (visit) {
+        document.getElementById("motivo-input").value =
+            "Visita al colegio";
+    }
+
+    document.getElementById("admission-form")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const datos = new FormData(this);
+            const estado = document.getElementById("contact-status");
+
+            if (!CORREO_INSTITUCIONAL.trim()) {
+                estado.textContent =
+                    "El correo institucional aún no está configurado.";
+                return;
+            }
+
+            const asunto = "Consulta de información - Colegio Bécquer";
+
+            const mensaje = `
+Nombre: ${datos.get("nombre")}
+Correo: ${datos.get("correo")}
+Teléfono: ${datos.get("telefono")}
+Nivel: ${datos.get("nivel")}
+Motivo: ${datos.get("motivo")}
+
+Mensaje:
+${datos.get("mensaje")}
+            `;
+
+            window.location.href =
+                "mailto:" + CORREO_INSTITUCIONAL
+                + "?subject=" + encodeURIComponent(asunto)
+                + "&body=" + encodeURIComponent(mensaje);
+
+            estado.textContent =
+                "Revisa tu aplicación de correo para enviar el mensaje.";
+        });
+}function showCommunity(){showDialog('<p class="section-kicker">COMUNIDAD ESCOLAR</p><h2 id="dialog-title">Acceso para familias</h2><p>Este espacio está reservado para conectar el portal institucional, comunicados y servicios escolares cuando se disponga de los accesos oficiales.</p><p class="notice">No hay cuentas ni sistema de inicio de sesión conectados en esta versión.</p><button class="btn btn-green" id="portal-close">Entendido</button>');byId('portal-close').addEventListener('click',closeDialog)}
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>showLevel(Number(b.dataset.level))));
 document.querySelectorAll('[data-dialog]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.dialog;if(key==='admission')showAdmission();if(key==='visit')showAdmission(-1,true);if(key==='community')showCommunity()}));
